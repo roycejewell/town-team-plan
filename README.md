@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Town Team Plan Builder (concept)
 
-## Getting Started
+An unofficial concept by Brandon Jewell for Town's Design Engineer (Growth) role. Not affiliated with Town.
 
-First, run the development server:
+**The idea:** Town for Business deals start with one champion who loves their Townie. This gives them a 60-second builder that produces a shareable plan for their team, with a different version for each person who has to say yes (team lead, IT, finance).
+
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 and click **Growth toolbar** (bottom left) to watch events and switch experiment arms.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What's where
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | What |
+|---|---|
+| `app/page.tsx` | Condensed Town for Business page: hero CTA experiment + "Send this to IT" experiment |
+| `app/build` + `components/Builder.tsx` | 3-step builder with live preview |
+| `app/plan/page.tsx` | Plan page; `?for=lead\|it\|finance` reorders it for each approver |
+| `app/api/og/route.tsx` | Per-plan share image |
+| `app/contact-sales` | Sales form, prefilled from the plan (experiment) |
+| `app/memo` | Growth memo |
+| `lib/data.ts` | Routines, tools, pricing from town.com + illustrative assumptions |
+| `lib/plan.ts` | Parse params → recommend routines → estimate hours, credits, plan |
+| `lib/experiments.ts` | Experiment config (Statsig-shaped). Edit here to launch a test |
+| `proxy.ts` | Stable visitor cookie + `?exp_<name>=<variant>` overrides |
+| `lib/track.ts` | Typed `track()`; feeds toasts + inspector, Statsig adapter stubbed |
 
-## Learn More
+## Notes
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **No database.** A plan is its query string, so the same answers always render the same page.
+- **Experiments are assigned on the server**, so there's no flicker. Pin an arm with e.g. `/?exp_business_hero_cta=build`.
+- **Fonts:** Town's are licensed, so this uses Geist / Roboto Slab / Caveat as stand-ins.
+- Town illustrations and Townies © Town.com, Inc.
