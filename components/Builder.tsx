@@ -114,7 +114,7 @@ export function Builder() {
     return (
       <div className="mx-auto flex min-h-[70vh] max-w-xl flex-col items-center justify-center px-5 text-center" role="status">
         <TownieLineup names={[preview.p.dept.townie, "min", "bud", "olive"].slice(0, Math.min(4, preview.p.size))} height={140} />
-        <p className="mt-8 font-slab text-3xl font-medium">Building {preview.p.team}&apos;s plan…</p>
+        <p className="mt-8 font-slab text-3xl font-light">Building {preview.p.team}&apos;s plan…</p>
         <p className="mt-2 text-muted">Matching {fmt(Object.keys(ROUTINES).length)} routines to your tools.</p>
       </div>
     );
@@ -141,7 +141,7 @@ export function Builder() {
           {step === 0 && (
             <fieldset>
               <legend className="contents">
-                <h1 ref={headingRef} tabIndex={-1} className="font-slab text-4xl font-medium outline-none">Who&apos;s the plan for?</h1>
+                <h1 ref={headingRef} tabIndex={-1} className="font-slab text-4xl font-light outline-none">Who&apos;s the plan for?</h1>
               </legend>
               <p className="mt-2 text-lg text-ink-700">Tell us about your team. Your Townies will take it from there.</p>
 
@@ -151,7 +151,7 @@ export function Builder() {
                   value={a.team}
                   onChange={(e) => set("team", e.target.value.slice(0, 40))}
                   placeholder="Acme Sales"
-                  className="mt-2 h-12 w-full rounded-2xl border border-line-strong bg-surface px-4 text-[16px] outline-none focus:border-ink"
+                  className="mt-2 h-12 w-full rounded-control border border-line-strong bg-surface px-4 text-[16px] outline-none focus:border-ink"
                 />
               </label>
 
@@ -162,7 +162,7 @@ export function Builder() {
                   return (
                     <label
                       key={d.id}
-                      className={`relative flex cursor-pointer flex-col items-center rounded-2xl border p-3 pb-3 text-center transition-all has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluebell ${
+                      className={`relative flex cursor-pointer flex-col items-center rounded-card border p-3 pb-3 text-center transition-all has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluebell ${
                         on ? "border-ink bg-surface shadow-[0_0_0_1px_var(--sem-text)]" : "border-line bg-surface hover:border-ink/30"
                       }`}
                     >
@@ -179,7 +179,7 @@ export function Builder() {
               <div className="mt-8">
                 <label htmlFor="size" className="text-sm font-medium">How many people would use Town?</label>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <div className="flex h-12 items-center rounded-2xl border border-line-strong bg-surface">
+                  <div className="flex h-12 items-center rounded-control border border-line-strong bg-surface">
                     <button type="button" onClick={() => set("size", Math.max(2, a.size - 1))} className="h-full px-4 text-lg" aria-label="Fewer people">−</button>
                     <input
                       id="size"
@@ -197,7 +197,7 @@ export function Builder() {
                       key={n}
                       onClick={() => set("size", n)}
                       aria-pressed={a.size === n}
-                      className={`h-10 rounded-full border px-4 text-sm tabular-nums ${a.size === n ? "border-ink bg-ink text-white" : "border-line-strong bg-surface hover:border-ink/40"}`}
+                      className={`h-10 rounded-control border px-4 text-sm tabular-nums ${a.size === n ? "border-ink bg-ink text-white" : "border-line-strong bg-surface hover:border-ink/40"}`}
                     >
                       {n}
                     </button>
@@ -210,7 +210,7 @@ export function Builder() {
           {step === 1 && dept && (
             <fieldset>
               <legend className="contents">
-                <h1 ref={headingRef} tabIndex={-1} className="font-slab text-4xl font-medium outline-none">What should Townies take off your plate?</h1>
+                <h1 ref={headingRef} tabIndex={-1} className="font-slab text-4xl font-light outline-none">What should Townies take off your plate?</h1>
               </legend>
               <p className="mt-2 text-lg text-ink-700">Pick up to three. We&apos;ll match routines from Town&apos;s library.</p>
 
@@ -221,7 +221,7 @@ export function Builder() {
                   return (
                     <label
                       key={j.id}
-                      className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2.5 text-[15px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluebell ${
+                      className={`inline-flex cursor-pointer items-center gap-2 rounded-control border px-4 py-2.5 text-[15px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluebell ${
                         on ? "border-ink bg-ink text-white" : full ? "border-line text-faint" : "border-line-strong bg-surface hover:border-ink/40"
                       }`}
                     >
@@ -241,7 +241,7 @@ export function Builder() {
                   return (
                     <label
                       key={t}
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-[14px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluebell ${
+                      className={`flex cursor-pointer items-center gap-2.5 rounded-card border px-3 py-2.5 text-[14px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluebell ${
                         on ? "border-ink bg-surface shadow-[0_0_0_1px_var(--sem-text)]" : "border-line bg-surface/60 text-ink-700 hover:border-ink/30"
                       }`}
                     >
@@ -265,7 +265,7 @@ export function Builder() {
           {step === 2 && (
             <fieldset>
               <legend className="contents">
-                <h1 ref={headingRef} tabIndex={-1} className="font-slab text-4xl font-medium outline-none">Last bit: the rollout.</h1>
+                <h1 ref={headingRef} tabIndex={-1} className="font-slab text-4xl font-light outline-none">Last bit: the rollout.</h1>
               </legend>
               <p className="mt-2 text-lg text-ink-700">This shapes what IT and finance see first.</p>
               <Segmented label="Will this need a security or legal review?" name="sec" options={SECURITY} value={a.sec} onChange={(v) => set("sec", v)} />
@@ -289,7 +289,7 @@ export function Builder() {
 
       {/* Live preview */}
       <aside className="hidden lg:block" aria-label="Plan preview">
-        <div className="sticky top-24 overflow-hidden rounded-3xl border border-line bg-surface">
+        <div className="sticky top-24 overflow-hidden rounded-card border border-line bg-surface">
           <div className="relative flex h-56 items-end justify-center overflow-hidden" style={{ background: dept?.wash ?? "var(--color-butter)" }}>
             {dept ? (
               <img key={dept.id} src={dept.building} alt="" className="animate-rise h-52 w-auto" />
@@ -299,18 +299,18 @@ export function Builder() {
           </div>
           <div className="p-6">
             <p className="text-sm text-muted">Live preview</p>
-            <p className="mt-1 font-slab text-2xl font-medium">{a.team || (dept ? `Your ${dept.team}` : "Your team")}</p>
+            <p className="mt-1 font-slab text-2xl font-light">{a.team || (dept ? `Your ${dept.team}` : "Your team")}</p>
             <p className="text-ink-700">{a.size} Townies, one for each teammate</p>
             {preview && (
               <>
                 <dl className="mt-5 grid grid-cols-2 gap-3">
-                  <div className="rounded-2xl bg-paper p-3">
+                  <div className="rounded-card bg-paper p-3">
                     <dt className="text-xs text-muted">Time back / person</dt>
-                    <dd className="font-slab text-xl font-medium tabular-nums">{preview.est.hoursPerPerson[0]}–{preview.est.hoursPerPerson[1]} hrs/mo</dd>
+                    <dd className="font-slab text-xl font-light tabular-nums">{preview.est.hoursPerPerson[0]}–{preview.est.hoursPerPerson[1]} hrs/mo</dd>
                   </div>
-                  <div className="rounded-2xl bg-paper p-3">
+                  <div className="rounded-card bg-paper p-3">
                     <dt className="text-xs text-muted">Plan</dt>
-                    <dd className="font-slab text-xl font-medium">{planName(preview.est.plan)}</dd>
+                    <dd className="font-slab text-xl font-light">{planName(preview.est.plan)}</dd>
                   </div>
                 </dl>
                 <p className="mt-5 text-xs font-medium text-muted uppercase tracking-wider">Team routines</p>
@@ -341,7 +341,7 @@ function Segmented({
         {options.map((o) => (
           <label
             key={o.id}
-            className={`cursor-pointer rounded-full border px-4 py-2.5 text-[15px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluebell ${
+            className={`cursor-pointer rounded-control border px-4 py-2.5 text-[15px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluebell ${
               value === o.id ? "border-ink bg-ink text-white" : "border-line-strong bg-surface hover:border-ink/40"
             }`}
           >

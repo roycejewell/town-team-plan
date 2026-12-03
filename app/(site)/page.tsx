@@ -15,7 +15,7 @@ async function HeroCopy() {
   return (
     <>
       <Exposure name={exp.name} variant={exp.variant} />
-      <h1 className="mt-4 font-slab text-[44px] leading-[1.05] font-medium tracking-tight text-balance md:text-[64px]">
+      <h1 className="mt-4 font-slab text-[44px] leading-[1.05] font-light tracking-tight text-balance md:text-[64px]">
         {exp.get("headline", DEFAULT.headline)}
       </h1>
       <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-700 md:text-xl">{exp.get("sub", DEFAULT.sub)}</p>
@@ -33,8 +33,8 @@ async function HeroCopy() {
 function HeroFallback() {
   return (
     <div aria-hidden>
-      <div className="mt-4 h-[200px] max-w-xl rounded-3xl bg-ink/5" />
-      <div className="mt-10 h-13 w-60 rounded-full bg-ink/10" />
+      <div className="mt-4 h-[200px] max-w-xl rounded-card bg-ink/5" />
+      <div className="mt-10 h-13 w-60 rounded-control bg-ink/10" />
     </div>
   );
 }

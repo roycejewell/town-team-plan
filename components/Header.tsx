@@ -1,16 +1,16 @@
-import Link from "next/link";
 import { AUTHOR, ROLE } from "@/lib/site";
-import { Logo } from "./ui";
+import { MemoButton } from "./DevToolbar";
+import { Logo, chip } from "./ui";
 
 export function Header() {
   return (
-    <header className="border-b border-line/70">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <div className="flex items-center gap-3">
-          <Logo />
-          <span className="rounded-full bg-ink/5 px-2.5 py-1 text-xs font-medium text-ink-700">for Business</span>
-        </div>
-        <Link href="/memo" className="rounded-full px-3 py-2 text-sm text-ink-700 hover:bg-ink/5">Growth memo</Link>
+    <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-3">
+      <div className={`${chip} flex h-[46px] items-center gap-2.5 px-3`}>
+        <Logo />
+        <span className="text-sm text-muted">for Business</span>
+      </div>
+      <div className={`${chip} p-1.5`}>
+        <MemoButton />
       </div>
     </header>
   );
@@ -18,7 +18,7 @@ export function Header() {
 
 export function ConceptBanner() {
   return (
-    <div className="bg-ink px-4 py-2 text-center text-[13px] text-white/85">
+    <div className="bg-ink px-4 py-2 text-center text-sm tracking-[0.02em] text-white/95">
       An unofficial concept by {AUTHOR} for Town&apos;s {ROLE} role. Not affiliated with Town.
     </div>
   );

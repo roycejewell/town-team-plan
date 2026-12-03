@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
+// Measured from town.com: 6px corners, weight 450, ink fill or a 20% ink outline.
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[background,transform,box-shadow] duration-150 ease-town active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none";
-const sizes = { md: "h-11 px-5 text-[15px]", lg: "h-13 px-7 text-base", sm: "h-9 px-4 text-sm" };
+  "inline-flex items-center justify-center gap-2 rounded-control font-[450] tracking-[0.0125em] whitespace-nowrap transition-colors duration-150 ease-town disabled:opacity-40 disabled:pointer-events-none";
+const sizes = { sm: "h-[34px] px-2.5 text-sm", md: "h-10 px-3 text-base", lg: "h-11 px-3.5 text-lg" };
 const variants = {
-  primary: "bg-ink text-white hover:bg-ink-700 shadow-[0_1px_0_rgba(0,0,0,.1)]",
-  secondary: "bg-surface text-ink border border-line-strong hover:border-ink/40",
+  primary: "bg-ink text-white/95 border border-transparent hover:bg-ink-700",
+  secondary: "text-ink border border-line-strong hover:bg-ink/5",
   ghost: "text-ink hover:bg-ink/5",
 };
 
@@ -23,8 +24,11 @@ export function Hand({ children, className = "", style }: { children: ReactNode;
 }
 
 export function Card({ className = "", ...rest }: ComponentProps<"div">) {
-  return <div className={`rounded-3xl border border-line bg-surface ${className}`} {...rest} />;
+  return <div className={`rounded-card border border-line bg-surface ${className}`} {...rest} />;
 }
+
+/** town.com's floating nav groups: off-white, 10px corners, hairline inset ring. */
+export const chip = "rounded-card bg-surface shadow-[inset_0_0_0_1px_var(--sem-border)]";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (

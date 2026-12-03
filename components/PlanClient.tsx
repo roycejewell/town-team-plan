@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { track, type View } from "@/lib/track";
-import { btn } from "./ui";
+import { btn, chip } from "./ui";
 
 const VIEWS: { id: View; label: string }[] = [
   { id: "lead", label: "Team lead" },
@@ -12,8 +12,8 @@ const VIEWS: { id: View; label: string }[] = [
 
 export function ViewSwitcher({ view, baseQuery }: { view: View; baseQuery: string }) {
   return (
-    <nav aria-label="Viewing as" className="inline-flex items-center gap-1 rounded-full border border-line bg-surface p-1 text-sm">
-      <span className="px-3 text-muted">Viewing as</span>
+    <nav aria-label="Viewing as" className={`${chip} inline-flex items-center gap-0.5 p-1.5 text-sm`}>
+      <span className="hidden px-2.5 text-muted sm:inline">Viewing as</span>
       {VIEWS.map((v) => (
         <Link
           key={v.id}
@@ -21,7 +21,7 @@ export function ViewSwitcher({ view, baseQuery }: { view: View; baseQuery: strin
           scroll={false}
           aria-current={v.id === view ? "page" : undefined}
           onClick={() => v.id !== view && track("plan_view_switched", { from: view, to: v.id })}
-          className={`rounded-full px-3 py-1.5 transition-colors ${v.id === view ? "bg-ink text-white" : "hover:bg-ink/5"}`}
+          className={`inline-flex h-[34px] items-center rounded-control px-2.5 font-[450] transition-colors ${v.id === view ? "bg-ink text-white/95" : "hover:bg-ink/5"}`}
         >
           {v.label}
         </Link>
@@ -61,7 +61,7 @@ export function ShareBar({ baseQuery, emails, current }: { baseQuery: string; em
   };
 
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface">
+    <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
       {emails.map((e) => (
         <li key={e.view} className="flex flex-wrap items-center gap-3 px-5 py-4">
           <div className="mr-auto min-w-0">

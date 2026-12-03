@@ -6,14 +6,15 @@
  */
 :root {
   /* primitives */
-  --prim-paper: #f9f9f8;
+  --prim-paper: #f7f8f4;
+  --prim-paper-2: #fdfdfc;
   --prim-white: #ffffff;
-  --prim-ink-900: #1d1c19;
+  --prim-ink-900: #1c1b1b;
   --prim-ink-700: #3d3b35;
   --prim-ink-500: #6b685f;
   --prim-ink-300: #a8a49a;
-  --prim-line: hsl(72 9% 90%);
-  --prim-line-strong: hsl(72 9% 80%);
+  --prim-line: rgb(28 27 27 / 0.1);
+  --prim-line-strong: rgb(28 27 27 / 0.2);
   --prim-acorn-500: #b88022;
   --prim-sun-500: #d95b31;
   --prim-bluebell-500: #698cc7;
@@ -25,7 +26,7 @@
 
   /* semantic */
   --sem-bg: var(--prim-paper);
-  --sem-surface: var(--prim-white);
+  --sem-surface: var(--prim-paper-2);
   --sem-text: var(--prim-ink-900);
   --sem-text-muted: var(--prim-ink-500);
   --sem-border: var(--prim-line);
@@ -62,9 +63,14 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --ease-town: var(--ease);
+
+  /* town.com: 6px on controls, 10px on chips and cards */
+  --radius-control: 6px;
+  --radius-card: 10px;
 }
 
 html {
+  scroll-behavior: smooth;
   background: var(--sem-bg);
   color: var(--sem-text);
   -webkit-font-smoothing: antialiased;
@@ -100,9 +106,15 @@ body {
 }
 .animate-rise { animation: rise 420ms var(--ease-out) both; }
 .animate-pop { animation: pop 520ms var(--ease-out) both; }
+@keyframes ping-once {
+  0% { box-shadow: 0 0 0 0 rgb(80 149 120 / 0.6); }
+  100% { box-shadow: 0 0 0 8px rgb(80 149 120 / 0); }
+}
+.animate-ping-once { animation: ping-once 900ms var(--ease-out); }
 .animate-bob { animation: bob 3.2s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;

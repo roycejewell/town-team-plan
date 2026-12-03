@@ -21,10 +21,10 @@ export function FunnelChart() {
   const max = Math.max(...STAGES.slice(1).flatMap((s) => [s.control, s.variant]));
 
   return (
-    <figure className="rounded-3xl border border-line bg-surface p-6">
+    <figure className="rounded-card border border-line bg-surface p-6">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-slab text-xl font-medium">Champion funnel, per 10,000 visitors</span>
-        <span className="rounded-full bg-butter px-2.5 py-1 text-xs font-medium">Illustrative, not real data</span>
+        <span className="font-slab text-xl font-light">Champion funnel, per 10,000 visitors</span>
+        <span className="rounded-control bg-butter px-2.5 py-1 text-xs font-medium">Illustrative, not real data</span>
       </figcaption>
       <ul className="mt-4 flex flex-wrap gap-4 text-sm text-ink-700" aria-label="Legend">
         {SERIES.map((s) => (

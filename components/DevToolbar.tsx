@@ -1,10 +1,30 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { EXPERIMENTS, overrideCookie, type ExperimentName } from "@/lib/experiments";
 import { clearEvents, onEvent, readEvents, setTrackContext, type TrackedEvent } from "@/lib/track";
+import { MemoContent } from "./MemoContent";
+import { Arrow, btn } from "./ui";
 
-type Tab = "events" | "experiments";
+type Tab = "events" | "experiments" | "memo";
+const TABS: { id: Tab; label: string }[] = [
+  { id: "events", label: "Events" },
+  { id: "experiments", label: "Experiments" },
+  { id: "memo", label: "Memo" },
+];
+
+const OPEN = "tt:toolbar";
+/** Open the toolbar on a tab from anywhere (e.g. the header's "Growth memo"). */
+export const openToolbar = (tab: Tab) => window.dispatchEvent(new CustomEvent<Tab>(OPEN, { detail: tab }));
+
+export function MemoButton() {
+  return (
+    <button onClick={() => openToolbar("memo")} className={btn({ variant: "ghost", size: "sm" })}>
+      Growth memo
+    </button>
+  );
+}
 
 const summarize = (props: Record<string, unknown>) =>
   Object.entries(props)
@@ -13,27 +33,44 @@ const summarize = (props: Record<string, unknown>) =>
     .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : String(v)}`)
     .join(" · ");
 
+const time = (ts: number) => new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+// Town's floating surfaces: off-white, 10px corners, hairline ring, soft lift.
+const surface = "rounded-card bg-surface shadow-[inset_0_0_0_1px_var(--sem-border),0_12px_32px_-12px_rgb(28_27_27/0.25)]";
+const tabBtn = (on: boolean) =>
+  `inline-flex h-[34px] items-center gap-1.5 rounded-control px-2.5 text-sm font-[450] transition-colors ${on ? "bg-ink text-white/95" : "text-ink hover:bg-ink/5"}`;
+
 export function DevToolbar({ assignments }: { assignments: Record<ExperimentName, string> }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("events");
   const [events, setEvents] = useState<TrackedEvent[]>([]);
-  const [toasts, setToasts] = useState<TrackedEvent[]>([]);
-  const [toastsOn, setToastsOn] = useState(true);
+  const [latest, setLatest] = useState<TrackedEvent | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
 
   useEffect(() => {
     setTrackContext(Object.fromEntries(Object.entries(assignments).map(([k, v]) => [`exp_${k}`, v])));
   }, [assignments]);
 
+  // Events flow in live; the newest one is flagged briefly in the list and on the closed pill.
   useEffect(() => {
     setEvents(readEvents());
-    setToastsOn(localStorage.getItem("tt_toasts") !== "off");
-    return onEvent((e) => {
-      setEvents((l) => [e, ...l].slice(0, 100));
-      setToasts((t) => [e, ...t].slice(0, 3));
-      setTimeout(() => setToasts((t) => t.filter((x) => x.id !== e.id)), 3600);
+    let t: ReturnType<typeof setTimeout>;
+    const off = onEvent((e) => {
+      setEvents((l) => (l.some((x) => x.id === e.id) ? l : [e, ...l].slice(0, 100)));
+      setLatest(e);
+      clearTimeout(t);
+      t = setTimeout(() => setLatest(null), 2600);
     });
+    return () => { off(); clearTimeout(t); };
+  }, []);
+
+  useEffect(() => {
+    const onOpen = (ev: Event) => { setTab((ev as CustomEvent<Tab>).detail); setOpen(true); };
+    const onKey = (ev: KeyboardEvent) => ev.key === "Escape" && setOpen(false);
+    window.addEventListener(OPEN, onOpen);
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener(OPEN, onOpen); window.removeEventListener("keydown", onKey); };
   }, []);
 
   const setVariant = (name: string, v: string) => {
@@ -45,134 +82,123 @@ export function DevToolbar({ assignments }: { assignments: Record<ExperimentName
     document.cookie = `tt_uid=${crypto.randomUUID()}; path=/; max-age=7776000; samesite=lax`;
     router.refresh();
   };
-  const toggleToasts = () => {
-    const next = !toastsOn;
-    setToastsOn(next);
-    localStorage.setItem("tt_toasts", next ? "on" : "off");
-  };
+
+  if (!open) {
+    return (
+      <div className="fixed bottom-4 left-4 z-50">
+        <button onClick={() => setOpen(true)} className={`${surface} flex h-[46px] max-w-[calc(100vw-2rem)] items-center gap-2.5 px-3.5 text-sm font-[450] text-ink hover:bg-paper`}>
+          <span key={latest?.id ?? "idle"} className={`size-2 shrink-0 rounded-full bg-lake ${latest ? "animate-ping-once" : ""}`} aria-hidden />
+          Growth toolbar
+          {latest ? (
+            <span key={latest.id} className="animate-rise truncate font-mono text-[12px] text-muted">{latest.name}</span>
+          ) : (
+            <span className="rounded-control bg-ink/5 px-1.5 font-mono text-[12px] text-muted">{events.length}</span>
+          )}
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <>
-      {/* Toasts */}
-      {toastsOn && (
-        <div className="pointer-events-none fixed top-20 right-4 z-50 flex sm:top-auto sm:bottom-4 w-[min(340px,calc(100vw-2rem))] flex-col gap-2" aria-live="off">
-          {toasts.map((t) => (
-            <div key={t.id} className="animate-pop rounded-2xl border border-white/10 bg-ink/95 px-4 py-3 text-white shadow-xl backdrop-blur">
-              <div className="flex items-center gap-2 font-mono text-[12px]">
-                <span className="size-1.5 rounded-full bg-[#7fd18b]" aria-hidden />
-                <span className="font-medium">{t.name}</span>
-                <span className="ml-auto text-white/40">event</span>
-              </div>
-              <p className="mt-1 truncate font-mono text-[11px] text-white/60">{summarize(t.props)}</p>
-            </div>
+    <div className="fixed bottom-4 left-4 z-50">
+      <section
+        aria-label="Growth toolbar"
+        className={`${surface} animate-rise flex max-h-[min(80vh,720px)] flex-col overflow-hidden text-ink transition-[width] duration-200 ${
+          tab === "memo" ? "w-[min(560px,calc(100vw-2rem))]" : "w-[min(440px,calc(100vw-2rem))]"
+        }`}
+      >
+        <header className="flex items-center gap-0.5 border-b border-line p-1.5">
+          {TABS.map((t) => (
+            <button key={t.id} onClick={() => setTab(t.id)} aria-pressed={tab === t.id} className={tabBtn(tab === t.id)}>
+              {t.label}
+              {t.id === "events" && <span className={`font-mono text-[12px] ${tab === t.id ? "text-white/60" : "text-muted"}`}>{events.length}</span>}
+            </button>
           ))}
-        </div>
-      )}
-
-      {/* Toolbar */}
-      <div className="fixed bottom-4 left-4 z-50">
-        {open ? (
-          <section
-            aria-label="Growth toolbar"
-            className="animate-rise flex max-h-[70vh] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-white/10 bg-ink text-white shadow-2xl"
-          >
-            <header className="flex items-center gap-1 border-b border-white/10 p-2">
-              {(["events", "experiments"] as Tab[]).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setTab(t)}
-                  aria-pressed={tab === t}
-                  className={`rounded-full px-3 py-1.5 text-[13px] capitalize ${tab === t ? "bg-white/15" : "text-white/60 hover:text-white"}`}
-                >
-                  {t}
-                  {t === "events" && <span className="ml-1.5 text-white/40">{events.length}</span>}
-                </button>
-              ))}
-              <button onClick={() => setOpen(false)} className="ml-auto rounded-full px-3 py-1.5 text-[13px] text-white/60 hover:text-white" aria-label="Close toolbar">
-                Close
-              </button>
-            </header>
-
-            {tab === "events" ? (
-              <div className="flex min-h-0 flex-col">
-                <div className="flex items-center gap-3 px-4 py-2 text-[12px] text-white/50">
-                  <span>Typed events · not sent anywhere (Statsig adapter stubbed)</span>
-                </div>
-                <ol className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
-                  {events.length === 0 && <li className="px-2 py-6 text-center text-sm text-white/50">Click around. Events land here.</li>}
-                  {events.map((e) => (
-                    <li key={e.id}>
-                      <button
-                        onClick={() => setExpanded(expanded === e.id ? null : e.id)}
-                        className="w-full rounded-xl px-2 py-2 text-left hover:bg-white/5"
-                        aria-expanded={expanded === e.id}
-                      >
-                        <div className="flex items-baseline gap-2 font-mono text-[12px]">
-                          <span className="font-medium">{e.name}</span>
-                          <span className="ml-auto text-white/35">{new Date(e.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
-                        </div>
-                        {expanded === e.id ? (
-                          <pre className="mt-2 overflow-x-auto rounded-lg bg-black/40 p-2 text-[11px] leading-relaxed text-white/75">{JSON.stringify(e.props, null, 2)}</pre>
-                        ) : (
-                          <p className="truncate font-mono text-[11px] text-white/45">{summarize(e.props)}</p>
-                        )}
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-                <footer className="flex gap-2 border-t border-white/10 p-2 text-[12px]">
-                  <button onClick={toggleToasts} className="rounded-full px-3 py-1.5 text-white/70 hover:bg-white/10">
-                    Toasts: {toastsOn ? "on" : "off"}
-                  </button>
-                  <button onClick={() => { clearEvents(); setEvents([]); }} className="rounded-full px-3 py-1.5 text-white/70 hover:bg-white/10">
-                    Clear
-                  </button>
-                </footer>
-              </div>
-            ) : (
-              <div className="overflow-y-auto p-2">
-                {(Object.keys(EXPERIMENTS) as ExperimentName[]).map((name) => {
-                  const exp = EXPERIMENTS[name];
-                  return (
-                    <fieldset key={name} className="mb-2 rounded-2xl bg-white/5 p-3">
-                      <legend className="sr-only">{name}</legend>
-                      <p className="font-mono text-[12px] font-medium">{name}</p>
-                      <p className="mt-1 text-[12px] leading-snug text-white/55">{exp.hypothesis}</p>
-                      <p className="mt-1 text-[11px] text-white/40">Metric: {exp.metric}</p>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {Object.keys(exp.variants).map((v) => (
-                          <label
-                            key={v}
-                            className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-[12px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluebell ${
-                              assignments[name] === v ? "border-white bg-white text-ink" : "border-white/20 text-white/70 hover:border-white/50"
-                            }`}
-                          >
-                            <input type="radio" className="sr-only" name={name} checked={assignments[name] === v} onChange={() => setVariant(name, v)} />
-                            {v}
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
-                  );
-                })}
-                <div className="flex items-center justify-between px-2 py-2 text-[12px] text-white/50">
-                  <span>Bucketed by cookie · server-rendered, no flicker</span>
-                  <button onClick={resetBucket} className="rounded-full px-3 py-1.5 text-white/70 hover:bg-white/10">Re-bucket me</button>
-                </div>
-              </div>
-            )}
-          </section>
-        ) : (
-          <button
-            onClick={() => setOpen(true)}
-            className="flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[13px] font-medium text-white shadow-xl hover:bg-ink-700"
-          >
-            <span className="size-2 rounded-full bg-[#7fd18b]" aria-hidden />
-            Growth toolbar
-            <span className="rounded-full bg-white/15 px-1.5 text-[11px]">{events.length}</span>
+          <button onClick={() => setOpen(false)} className={`${tabBtn(false)} ml-auto text-muted`} aria-label="Close toolbar">
+            Close
           </button>
+        </header>
+
+        {tab === "events" && (
+          <div className="flex min-h-0 flex-col">
+            <p className="px-4 pt-3 pb-1 text-[12px] text-muted">Typed events, live. Not sent anywhere (Statsig adapter stubbed).</p>
+            <ol className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-1.5" aria-live="polite">
+              {events.length === 0 && <li className="px-2 py-8 text-center text-sm text-muted">Click around. Events land here.</li>}
+              {events.map((e) => (
+                <li key={e.id} className={e.id === latest?.id ? "animate-rise" : undefined}>
+                  <button
+                    onClick={() => setExpanded(expanded === e.id ? null : e.id)}
+                    className={`w-full rounded-control px-2.5 py-2 text-left transition-colors duration-700 hover:bg-ink/5 ${e.id === latest?.id ? "bg-butter" : ""}`}
+                    aria-expanded={expanded === e.id}
+                  >
+                    <div className="flex items-baseline gap-2 font-mono text-[12px]">
+                      <span className="size-1.5 shrink-0 translate-y-[-1px] rounded-full bg-lake" aria-hidden />
+                      <span className="font-medium text-ink">{e.name}</span>
+                      <span className="ml-auto text-faint">{time(e.ts)}</span>
+                    </div>
+                    {expanded === e.id ? (
+                      <pre className="mt-2 overflow-x-auto rounded-control bg-paper p-2.5 font-mono text-[11px] leading-relaxed text-ink-700">{JSON.stringify(e.props, null, 2)}</pre>
+                    ) : (
+                      <p className="truncate pl-3.5 font-mono text-[11px] text-muted">{summarize(e.props)}</p>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <footer className="flex border-t border-line p-1.5">
+              <button onClick={() => { clearEvents(); setEvents([]); }} className={btn({ variant: "ghost", size: "sm", className: "text-muted" })}>
+                Clear
+              </button>
+            </footer>
+          </div>
         )}
-      </div>
-    </>
+
+        {tab === "experiments" && (
+          <div className="overflow-y-auto p-1.5">
+            {(Object.keys(EXPERIMENTS) as ExperimentName[]).map((name) => {
+              const exp = EXPERIMENTS[name];
+              return (
+                <fieldset key={name} className="m-1 rounded-card bg-paper p-3.5">
+                  <legend className="sr-only">{name}</legend>
+                  <p className="font-mono text-[12px] font-medium">{name}</p>
+                  <p className="mt-1 text-[13px] leading-snug text-ink-700">{exp.hypothesis}</p>
+                  <p className="mt-1 text-[12px] text-muted">Metric: {exp.metric}</p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {Object.keys(exp.variants).map((v) => (
+                      <label
+                        key={v}
+                        className={`inline-flex h-[30px] cursor-pointer items-center rounded-control border px-2.5 font-mono text-[12px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluebell ${
+                          assignments[name] === v ? "border-ink bg-ink text-white/95" : "border-line-strong hover:bg-ink/5"
+                        }`}
+                      >
+                        <input type="radio" className="sr-only" name={name} checked={assignments[name] === v} onChange={() => setVariant(name, v)} />
+                        {v}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              );
+            })}
+            <div className="flex items-center justify-between gap-3 px-2.5 py-2 text-[12px] text-muted">
+              <span>Bucketed by cookie. Server-rendered, no flicker.</span>
+              <button onClick={resetBucket} className={btn({ variant: "secondary", size: "sm" })}>Re-bucket me</button>
+            </div>
+          </div>
+        )}
+
+        {tab === "memo" && (
+          <div className="flex min-h-0 flex-col">
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-6">
+              <MemoContent compact />
+            </div>
+            <footer className="flex border-t border-line p-1.5">
+              <Link href="/memo" onClick={() => setOpen(false)} className={btn({ variant: "ghost", size: "sm" })}>
+                Open as a page <Arrow />
+              </Link>
+            </footer>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }
