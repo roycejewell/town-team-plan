@@ -2,10 +2,9 @@
 /* eslint-disable @next/next/no-img-element */
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AI_USAGE, DEPARTMENTS, IDP, ROUTINES, SECURITY, TIMELINE, TOOLS, getDept, toolLogo, type DeptId, type ToolId } from "@/lib/data";
+import { DEPARTMENTS, IDP, ROUTINES, SECURITY, TIMELINE, TOOLS, getDept, toolLogo, type DeptId, type ToolId } from "@/lib/data";
 import { estimate, fmt, parsePlan, planName, planQuery, recommend } from "@/lib/plan";
 import { track } from "@/lib/track";
-import { rememberPlan } from "./ITEmail";
 import { TownieLineup } from "./Townies";
 import { Arrow, Check, btn } from "./ui";
 
@@ -103,7 +102,6 @@ export function Builder() {
       plan: preview.est.plan,
       routines: preview.routines.map((r) => r.slug),
     });
-    rememberPlan(query, preview.p.team);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTimeout(() => router.push(`/plan?${query}&new=1`), reduce ? 0 : 1100);
   };
@@ -261,7 +259,6 @@ export function Builder() {
                 </button>
               )}
 
-              <Segmented label="How does your team use AI today?" name="ai" options={AI_USAGE} value={a.ai} onChange={(v) => set("ai", v)} />
             </fieldset>
           )}
 

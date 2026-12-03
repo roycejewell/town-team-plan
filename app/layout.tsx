@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Caveat, Geist, Geist_Mono, Roboto_Slab } from "next/font/google";
 import { DevToolbar } from "@/components/DevToolbar";
-import { ConceptBanner, Footer, Header } from "@/components/Header";
 import { getAllAssignments } from "@/lib/experiments.server";
 import "./globals.css";
 
@@ -31,10 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white">
           Skip to content
         </a>
-        <ConceptBanner />
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
+        {children}
         <Suspense>
           <Toolbar />
         </Suspense>

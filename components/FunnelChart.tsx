@@ -1,17 +1,18 @@
 "use client";
 import { useState } from "react";
 
-// ILLUSTRATIVE numbers — not real data. Per 10,000 /business visitors.
+// ILLUSTRATIVE numbers — not real data. Per 10,000 home visitors, by hero copy arm.
 const STAGES = [
-  { stage: "Visit /business", control: 10000, variant: 10000 },
-  { stage: "Click hero CTA", control: 620, variant: 1180 },
-  { stage: "Plan built", control: 0, variant: 640 },
-  { stage: "Plan forwarded", control: 0, variant: 250 },
-  { stage: "Business conversion", control: 140, variant: 205 },
+  { stage: "Visit home", control: 10000, variant: 10000 },
+  { stage: "Start the builder", control: 1450, variant: 1900 },
+  { stage: "Build a plan", control: 820, variant: 1100 },
+  { stage: "Forward the plan", control: 300, variant: 410 },
+  { stage: "Forwarded views", control: 520, variant: 700 },
+  { stage: "Team started on Town", control: 95, variant: 128 },
 ];
 const SERIES = [
-  { key: "control", label: "Control: Talk to Sales", color: "#4569a5" },
-  { key: "variant", label: "Variant: Build your plan", color: "#d95b31" },
+  { key: "control", label: "team_pitch headline", color: "#4569a5" },
+  { key: "variant", label: "make_the_case headline", color: "#d95b31" },
 ] as const;
 
 export function FunnelChart() {
@@ -22,7 +23,7 @@ export function FunnelChart() {
   return (
     <figure className="rounded-3xl border border-line bg-surface p-6">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-slab text-xl font-medium">Business funnel, per 10,000 visitors</span>
+        <span className="font-slab text-xl font-medium">Champion funnel, per 10,000 visitors</span>
         <span className="rounded-full bg-butter px-2.5 py-1 text-xs font-medium">Illustrative, not real data</span>
       </figcaption>
       <ul className="mt-4 flex flex-wrap gap-4 text-sm text-ink-700" aria-label="Legend">

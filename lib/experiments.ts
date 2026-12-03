@@ -16,28 +16,26 @@ type ExperimentConfig = {
 };
 
 export const EXPERIMENTS = {
-  business_hero_cta: {
-    hypothesis: "Leading with a self-serve plan builder converts more /business visitors than leading with sales.",
-    metric: "Business conversions per /business visitor",
+  home_hero_copy: {
+    hypothesis: "Framing the builder as 'make the case' (a job the champion already has) starts more plans than a generic team pitch.",
+    metric: "Builder starts per home visitor",
     variants: {
-      control: { primaryLabel: "Talk to Sales", primaryHref: "/contact-sales?src=hero", secondaryLabel: "Sign up", secondaryHref: "https://www.town.com/sign-up" },
-      build: { primaryLabel: "Build your team's plan", primaryHref: "/build?src=hero", secondaryLabel: "Talk to Sales", secondaryHref: "/contact-sales?src=hero" },
+      make_the_case: {
+        headline: "Get your team on Town. Make the case in 60 seconds.",
+        sub: "Build a plan for your team, then forward one link. Your lead, IT and finance each get the version written for them.",
+      },
+      team_pitch: {
+        headline: "Every teammate gets a Townie. Here's the plan for yours.",
+        sub: "Pick your team and the work to hand off. Get a shareable plan with the routines, the controls and the cost.",
+      },
     },
   },
-  it_email_format: {
-    hypothesis: "An IT email that links to a team-specific plan gets more approvals than the static template.",
-    metric: "IT emails sent → forwarded plan views",
+  plan_primary_cta: {
+    hypothesis: "Making 'Forward this plan' the primary action on the plan page grows forwarded views without hurting Team starts.",
+    metric: "Forwarded views per plan (guardrail: Team Free starts)",
     variants: {
-      static: { linkPlan: false },
-      plan_link: { linkPlan: true },
-    },
-  },
-  sales_form_prefill: {
-    hypothesis: "Prefilling the sales form from the plan raises completion without lowering lead quality.",
-    metric: "Sales form completion (guardrail: SQL rate)",
-    variants: {
-      full: { prefill: false },
-      prefilled: { prefill: true },
+      start: { primary: "start" },
+      forward: { primary: "forward" },
     },
   },
 } satisfies Record<string, ExperimentConfig>;

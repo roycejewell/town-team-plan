@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { track, type View } from "@/lib/track";
-import { rememberPlan } from "./ITEmail";
 import { btn } from "./ui";
 
 const VIEWS: { id: View; label: string }[] = [
@@ -32,23 +31,22 @@ export function ViewSwitcher({ view, baseQuery }: { view: View; baseQuery: strin
 }
 
 /** Records the view, and whether this visitor arrived on a forwarded link. */
-export function PlanViewTracker({ view, isNew, query, team }: { view: View; isNew: boolean; query: string; team: string }) {
+export function PlanViewTracker({ view, isNew, query }: { view: View; isNew: boolean; query: string }) {
   useEffect(() => {
     track("page_viewed", { path: "/plan", view });
     if (isNew) {
-      rememberPlan(query, team);
       // Clean the one-time flag so a copied URL is the canonical one.
       history.replaceState(null, "", `/plan?${query}${view === "lead" ? "" : `&for=${view}`}`);
     } else if (view !== "lead") {
       track("plan_viewed_forwarded", { for: view });
     }
-  }, [view, isNew, query, team]);
+  }, [view, isNew, query]);
   return null;
 }
 
 type Email = { view: View; to: string; subject: string; body: string };
 
-export function ShareBar({ baseQuery, emails }: { baseQuery: string; emails: Email[] }) {
+export function ShareBar({ baseQuery, emails, current }: { baseQuery: string; emails: Email[]; current: View }) {
   const [copied, setCopied] = useState<string | null>(null);
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(location.origin), []);
@@ -63,27 +61,28 @@ export function ShareBar({ baseQuery, emails }: { baseQuery: string; emails: Ema
   };
 
   return (
-    <div className="rounded-3xl border border-line bg-surface p-6">
-      <p className="font-slab text-2xl font-medium">Forward it to whoever says yes</p>
-      <p className="mt-1 text-ink-700">Each link opens the version written for that person.</p>
-      <ul className="mt-6 space-y-3">
-        {emails.map((e) => (
-          <li key={e.view} className="flex flex-wrap items-center gap-3 rounded-2xl bg-paper p-3 pl-4">
-            <span className="min-w-28 font-medium">{e.to}</span>
-            <span className="mr-auto hidden truncate text-sm text-muted md:block">&ldquo;{e.subject}&rdquo;</span>
-            <button onClick={() => copy(e.view)} className={btn({ variant: "secondary", size: "sm" })} aria-live="polite">
-              {copied === e.view ? "Link copied" : "Copy link"}
-            </button>
-            <a
-              href={`mailto:?subject=${encodeURIComponent(e.subject)}&body=${encodeURIComponent(e.body.replace("{link}", url(e.view)))}`}
-              onClick={() => track("plan_shared", { method: "email", for: e.view })}
-              className={btn({ size: "sm" })}
-            >
-              Email
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface">
+      {emails.map((e) => (
+        <li key={e.view} className="flex flex-wrap items-center gap-3 px-5 py-4">
+          <div className="mr-auto min-w-0">
+            <p className="font-medium">
+              {e.to}
+              {e.view === current && <span className="ml-2 text-sm font-normal text-muted">(this version)</span>}
+            </p>
+            <p className="truncate text-sm text-muted">&ldquo;{e.subject}&rdquo;</p>
+          </div>
+          <button onClick={() => copy(e.view)} className={btn({ variant: "secondary", size: "sm" })} aria-live="polite">
+            {copied === e.view ? "Copied" : "Copy link"}
+          </button>
+          <a
+            href={`mailto:?subject=${encodeURIComponent(e.subject)}&body=${encodeURIComponent(e.body.replace("{link}", url(e.view)))}`}
+            onClick={() => track("plan_shared", { method: "email", for: e.view })}
+            className={btn({ size: "sm" })}
+          >
+            Email
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

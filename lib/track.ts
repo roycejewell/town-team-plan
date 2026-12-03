@@ -16,8 +16,6 @@ export type EventMap = {
   plan_shared: { method: "copy_link" | "email"; for: View };
   plan_viewed_forwarded: { for: View };
   plan_view_switched: { from: View; to: View };
-  it_email_sent: { variant: string; method: "mailto" | "copy" };
-  sales_form_submitted: { prefilled: boolean; size_bucket: string; timeline?: string };
 };
 
 export type EventName = keyof EventMap;

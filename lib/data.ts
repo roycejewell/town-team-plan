@@ -331,7 +331,3 @@ export const TIMELINE = [
   { id: "year", label: "Later this year" },
   { id: "research", label: "Just researching" },
 ] as const;
-
-/** Sales form team-size buckets on town.com/contact-sales */
-export const sizeBucket = (n: number) =>
-  n <= 4 ? "1-4" : n <= 10 ? "5-10" : n <= 50 ? "11-50" : n <= 100 ? "51-100" : "101+";

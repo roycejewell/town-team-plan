@@ -1,10 +1,13 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getExperiment } from "@/lib/experiments.server";
+import { AUTHOR } from "@/lib/site";
 import { Suspense, type ReactNode } from "react";
 import { PlanViewTracker, ShareBar, ViewSwitcher } from "@/components/PlanClient";
 import { TownieLineup } from "@/components/Townies";
-import { TrackContext, TrackLink } from "@/components/Track";
+import { Exposure, TrackContext, TrackLink } from "@/components/Track";
 import { Arrow, Check, Eyebrow, btn } from "@/components/ui";
 import { FEATURES, FOUNDATION, IDP, PLANS, ROUTINES, TOOLS, TOWN, TOWNIES, toolLogo } from "@/lib/data";
 import { estimate, fmt, parsePlan, planName, recommend, toQuery, usd, type Estimate, type PlanInput, type ScoredRoutine, type View } from "@/lib/plan";
@@ -61,25 +64,31 @@ async function Plan({ searchParams }: { searchParams: SP }) {
   const est = estimate(p, routines);
   const baseQuery = toQuery(p);
   const townies = teamTownies(p);
+  const cta = await getExperiment("plan_primary_cta");
+  const forwardFirst = cta.get<string>("primary", "start") === "forward";
 
-  const sections: Record<string, ReactNode> = {
-    routines: <RoutinesSection key="routines" p={p} routines={routines} />,
-    together: <TogetherSection key="together" p={p} />,
-    it: <ITSection key="it" p={p} />,
-    finance: <FinanceSection key="finance" p={p} est={est} />,
-    objections: <ObjectionsSection key="objections" p={p} />,
-  };
-  const order: Record<View, string[]> = {
-    lead: ["routines", "together", "objections", "it", "finance"],
-    it: ["it", "objections", "routines", "finance"],
-    finance: ["finance", "routines", "it"],
+  // Each approver gets only the part they need.
+  const body: Record<View, ReactNode> = {
+    lead: (
+      <>
+        <RoutinesSection p={p} routines={routines} />
+        <TogetherSection p={p} />
+      </>
+    ),
+    it: (
+      <>
+        <ITSection p={p} />
+        <ObjectionsSection p={p} />
+      </>
+    ),
+    finance: <FinanceSection p={p} est={est} />,
   };
 
   const hero: Record<View, { eyebrow: string; title: ReactNode; sub: string }> = {
     lead: {
       eyebrow: `A plan for your ${p.dept.team}`,
       title: <>{p.team}, with a Townie for every teammate.</>,
-      sub: `${routines.length} routines your team would run from day one, the ways Townies work together, and what it takes to say yes.`,
+      sub: `${routines.length} routines your team would run from day one, and how Townies work together so nobody waits on anyone.`,
     },
     it: {
       eyebrow: "For IT",
@@ -94,10 +103,28 @@ async function Plan({ searchParams }: { searchParams: SP }) {
   };
   const h = hero[view];
 
+  const stats: Record<View, [string, string, string][]> = {
+    lead: [
+      ["Back each month", `~${fmt(est.teamHours)} hrs`, `≈ ${est.fte} people's time`],
+      ["Team routines", String(routines.length), "ready on day one"],
+      ["Townies", String(p.size), "one per teammate"],
+    ],
+    it: [
+      ["Approvals", "On", "by default"],
+      ["Compliance", "SOC 2", "Type 2 + CASA Tier 2"],
+      ["Model training", "Off", "by Town and providers"],
+    ],
+    finance: [
+      ["Plan", est.perSeat ? `${usd(est.perSeat)}/seat` : "Custom", planName(est.plan)],
+      ["Shared credits", fmt(est.pool), "pooled each month"],
+      ["Back each month", `~${fmt(est.teamHours)} hrs`, `≈ ${est.fte} people's time`],
+    ],
+  };
+
   const emails = [
     {
       view: "lead" as View, to: "Your team lead", subject: `A plan for ${p.team} to work with Town`,
-      body: `Hey, I've been using Town and put together a plan for our team: the routines we'd run, roughly ${est.teamHours} hours a month back, and what IT and finance need to know.\n\n{link}\n\nWorth a look?`,
+      body: `Hey, I've been using Town and put together a plan for our team: the routines we'd run and roughly ${est.teamHours} hours a month back.\n\n{link}\n\nWorth a look?`,
     },
     {
       view: "it" as View, to: "IT", subject: `Can we approve Town for ${p.team}?`,
@@ -109,78 +136,95 @@ async function Plan({ searchParams }: { searchParams: SP }) {
     },
   ];
 
+  const startBtn = (primary: boolean) => (
+    <TrackLink
+      href={`${TOWN}/sign-up`}
+      className={btn({ size: "lg", variant: primary ? "primary" : "secondary" })}
+      event={{ id: "plan_start", surface: `plan_hero_${view}`, variant: cta.variant }}
+    >
+      Start {p.team} on Town {primary && <Arrow />}
+    </TrackLink>
+  );
+  const forwardBtn = (primary: boolean) => (
+    <a href="#forward" className={btn({ size: "lg", variant: primary ? "primary" : "secondary" })}>
+      Forward this plan {primary && <Arrow />}
+    </a>
+  );
+
   return (
-    <>
-      <PlanViewTracker view={view} isNew={sp.new === "1"} query={baseQuery} team={p.team} />
+    <div className="min-h-dvh">
+      <PlanViewTracker view={view} isNew={sp.new === "1"} query={baseQuery} />
       <TrackContext value={{ plan_dept: p.dept.id, plan_size: p.size, plan_view: view }} />
+      <Exposure name={cta.name} variant={cta.variant} />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden" style={{ background: `linear-gradient(180deg, ${p.dept.wash} 0%, var(--sem-bg) 100%)` }}>
-        <div className="mx-auto max-w-6xl px-5 pt-8">
-          <ViewSwitcher view={view} baseQuery={baseQuery} />
-        </div>
-        <div className="mx-auto grid max-w-6xl items-end gap-10 px-5 pt-10 pb-14 md:grid-cols-[1.2fr_1fr]">
-          <div className="animate-rise">
-            <Eyebrow>{h.eyebrow}</Eyebrow>
-            <h1 className="mt-3 font-slab text-[40px] leading-[1.06] font-medium tracking-tight text-balance md:text-[56px]">{h.title}</h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-700">{h.sub}</p>
-            <dl className="mt-8 grid max-w-xl grid-cols-3 gap-3">
-              <Stat label="Back each month" value={`~${fmt(est.teamHours)} hrs`} note={`≈ ${est.fte} people's time`} />
-              <Stat label="Team routines" value={String(routines.length)} note="ready on day one" />
-              <Stat
-                label="Plan"
-                value={est.perSeat ? `${usd(est.perSeat)}/seat` : "Custom"}
-                note={planName(est.plan)}
-              />
-            </dl>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <TrackLink href={`${TOWN}/sign-up`} className={btn({ size: "lg" })} event={{ id: "plan_start", surface: `plan_hero_${view}` }}>
-                Start {p.team} on Town <Arrow />
-              </TrackLink>
-              <a href="#share" className={btn({ size: "lg", variant: "secondary" })}>Forward this plan</a>
-            </div>
+      {/* Standalone top bar: brand + who this is for + view switcher. No site nav. */}
+      <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
+          <div className="flex items-center gap-3">
+            <img src="/town/global/town-wordmark.svg" alt="Town" width={83} height={20} className="h-5 w-auto" />
+            <span className="hidden text-sm text-muted sm:inline">A plan for {p.team}</span>
           </div>
-          <div className="relative flex flex-col items-center">
-            <img src={p.dept.building} alt="" aria-hidden className="relative z-0 w-[78%] max-w-sm" />
-            <TownieLineup names={townies} height={120} className="relative z-10 -mt-16" />
-            {p.size > townies.length && (
-              <p className="mt-2 font-hand text-2xl text-ink-700">+ {p.size - townies.length} more Townies</p>
-            )}
+          <div className="ml-auto">
+            <ViewSwitcher view={view} baseQuery={baseQuery} />
           </div>
         </div>
-      </section>
+      </header>
 
-      <div className="mx-auto max-w-6xl space-y-20 px-5 pt-16">
-        {order[view].map((k) => sections[k])}
-
-        {/* Next steps + share */}
-        <section id="share" className="scroll-mt-24">
-          <SectionHead eyebrow="Next steps" title="Three ways to move this forward" />
-          <div className="mt-8 grid gap-4 lg:grid-cols-[1fr_1.4fr]">
-            <div className="space-y-3">
-              <NextStep
-                title="Start on Team Free"
-                body="No charge, no seat minimum. Share routines and skills now; turn on pooled credits when you're ready."
-                href={`${TOWN}/sign-up`}
-                cta="Start free"
-                id="next_team_free"
-                view={view}
-              />
-              <NextStep
-                title="Talk to Sales"
-                body={`We'll bring this plan to the call. ${p.sec === "yes" ? "Security review docs are ready under NDA." : ""}`}
-                href={`/contact-sales?${baseQuery}&src=plan`}
-                cta="Talk to Sales"
-                id="next_sales"
-                view={view}
-                primary
-              />
+      <main id="main">
+        {/* Hero */}
+        <section className="relative overflow-hidden" style={{ background: `linear-gradient(180deg, ${p.dept.wash} 0%, var(--sem-bg) 100%)` }}>
+          <div className="mx-auto grid max-w-6xl items-end gap-10 px-5 pt-14 pb-14 md:grid-cols-[1.2fr_1fr]">
+            <div key={view} className="animate-rise">
+              <Eyebrow>{h.eyebrow}</Eyebrow>
+              <h1 className="mt-3 font-slab text-[40px] leading-[1.06] font-medium tracking-tight text-balance md:text-[56px]">{h.title}</h1>
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-700">{h.sub}</p>
+              <dl className="mt-8 grid max-w-xl grid-cols-3 gap-3">
+                {stats[view].map(([l, v, n]) => <Stat key={l} label={l} value={v} note={n} />)}
+              </dl>
+              <div className="mt-8 flex flex-wrap gap-3">
+                {forwardFirst ? <>{forwardBtn(true)}{startBtn(false)}</> : <>{startBtn(true)}{forwardBtn(false)}</>}
+              </div>
             </div>
-            <ShareBar baseQuery={baseQuery} emails={emails} />
+            <div className="relative flex flex-col items-center">
+              <img src={p.dept.building} alt="" aria-hidden className="relative z-0 w-[78%] max-w-sm" />
+              <TownieLineup names={townies} height={120} className="relative z-10 -mt-16" />
+              {p.size > townies.length && (
+                <p className="mt-2 font-hand text-2xl text-ink-700">+ {p.size - townies.length} more Townies</p>
+              )}
+            </div>
           </div>
         </section>
-      </div>
-    </>
+
+        <div className="mx-auto max-w-6xl space-y-20 px-5 pt-16">
+          {body[view]}
+
+          {/* Forward */}
+          <section id="forward" className="scroll-mt-24">
+            <div className="grid gap-8 md:grid-cols-[1fr_1.4fr] md:items-start">
+              <div>
+                <SectionHead eyebrow="Next step" title="Forward it to whoever says yes" sub="Each link opens the version written for that person." />
+                <img src="/town/home/illustrations/townies/townie-pen-bow.webp" alt="" aria-hidden className="mt-6 hidden h-32 w-auto md:block" />
+              </div>
+              <div>
+                <ShareBar baseQuery={baseQuery} emails={emails} current={view} />
+                <p className="mt-4 text-[15px] text-ink-700">
+                  Ready now?{" "}
+                  <TrackLink href={`${TOWN}/sign-up`} className="font-medium underline underline-offset-2" event={{ id: "plan_team_free", surface: `plan_forward_${view}` }}>
+                    Start on Team Free
+                  </TrackLink>
+                  . No charge and no seat minimum.
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer className="mx-auto mt-24 flex max-w-6xl flex-col gap-2 border-t border-line px-5 py-8 text-sm text-muted sm:flex-row sm:justify-between">
+        <p>Unofficial concept by {AUTHOR}. Not affiliated with Town.</p>
+        <Link href="/build?src=plan_footer" className="underline underline-offset-2 hover:text-ink">Build a plan for another team</Link>
+      </footer>
+    </div>
   );
 }
 
@@ -288,7 +332,7 @@ function ITSection({ p }: { p: PlanInput }) {
   return (
     <section className="grid gap-10 rounded-[2rem] border border-line bg-surface p-6 md:grid-cols-[1fr_1.4fr] md:p-10">
       <div>
-        <SectionHead eyebrow="For IT" title="An AI assistant IT can approve" />
+        <SectionHead eyebrow="The controls" title="An AI assistant IT can approve" />
         <div className="mt-6 flex flex-wrap gap-2 text-sm">
           {["SOC 2 Type 2", "CASA Tier 2", "Public DPA", "Public subprocessors"].map((b) => (
             <span key={b} className="rounded-full border border-line-strong px-3 py-1.5 font-medium">{b}</span>
@@ -324,7 +368,7 @@ function FinanceSection({ p, est }: { p: PlanInput; est: Estimate }) {
   return (
     <section>
       <SectionHead
-        eyebrow="For Finance"
+        eyebrow="The numbers"
         title="One bill, pooled credits, no surprises"
         sub="Your team shares one pool of credits. Admins see spend by routine and by person, and can cap overage each month."
       />
@@ -407,14 +451,3 @@ function ObjectionsSection({ p }: { p: PlanInput }) {
   );
 }
 
-function NextStep({ title, body, href, cta, id, view, primary }: { title: string; body: string; href: string; cta: string; id: string; view: View; primary?: boolean }) {
-  return (
-    <div className="rounded-3xl border border-line bg-surface p-6">
-      <p className="font-slab text-xl font-medium">{title}</p>
-      <p className="mt-1 text-ink-700">{body}</p>
-      <TrackLink href={href} className={btn({ variant: primary ? "primary" : "secondary", size: "sm", className: "mt-4" })} event={{ id, surface: `plan_next_${view}` }}>
-        {cta}
-      </TrackLink>
-    </div>
-  );
-}
