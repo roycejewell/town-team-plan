@@ -1,0 +1,20 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Integration Dial Icon Interior">
+<g id="Slug=ClickUp">
+<g id="ClickUp">
+<path id="Vector" fill-rule="evenodd" clip-rule="evenodd" d="M2.97472 25.1548C2.6555 24.7656 2.72534 24.1927 3.11784 23.8776L6.83606 20.8922C7.16041 20.6318 7.63455 20.6906 7.89904 21.0116C10.4245 24.0778 13.1045 25.4972 16.0709 25.4972C19.0167 25.4972 21.6236 24.0978 24.0386 21.0657C24.2977 20.7403 24.7708 20.673 25.0998 20.9276L28.8688 23.8445C29.2668 24.1525 29.347 24.7239 29.0345 25.1183C25.4638 29.6254 21.0921 32 16.0709 32C11.0643 32 6.6535 29.6402 2.97472 25.1548Z" fill="url(#paint0_linear_85_1715)"/>
+<path id="Vector_2" fill-rule="evenodd" clip-rule="evenodd" d="M16.2516 8.32634C16.1114 8.20223 15.9007 8.20218 15.7605 8.32619L7.67546 15.4753C7.3664 15.7486 6.89363 15.7169 6.62385 15.4047L3.47045 11.7562C3.20443 11.4485 3.23625 10.9838 3.54175 10.7151L15.5166 0.184575C15.7965 -0.0615747 16.2157 -0.0615197 16.4955 0.184708L28.473 10.7232C28.7787 10.9921 28.8102 11.4573 28.5435 11.765L25.3825 15.4116C25.1123 15.7232 24.6399 15.7544 24.3312 15.4811L16.2516 8.32634Z" fill="url(#paint1_linear_85_1715)"/>
+</g>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_85_1715" x1="2.41183" y1="15.9597" x2="29.5846" y2="15.9597" gradientUnits="userSpaceOnUse">
+<stop offset="0.225962" stop-color="#6647F0"/>
+<stop offset="0.793269" stop-color="#0091FF"/>
+</linearGradient>
+<linearGradient id="paint1_linear_85_1715" x1="2.41254" y1="15.696" x2="29.5853" y2="15.696" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF02F0"/>
+<stop offset="0.778846" stop-color="#F76808"/>
+</linearGradient>
+</defs>
+</svg>

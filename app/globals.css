@@ -1,26 +1,111 @@
 @import "tailwindcss";
 
+/*
+ * Tokens follow town.com's two tiers: primitives (palette) → semantic roles.
+ * Palette values come from town.com's public CSS.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* primitives */
+  --prim-paper: #f9f9f8;
+  --prim-white: #ffffff;
+  --prim-ink-900: #1d1c19;
+  --prim-ink-700: #3d3b35;
+  --prim-ink-500: #6b685f;
+  --prim-ink-300: #a8a49a;
+  --prim-line: hsl(72 9% 90%);
+  --prim-line-strong: hsl(72 9% 80%);
+  --prim-acorn-500: #b88022;
+  --prim-sun-500: #d95b31;
+  --prim-bluebell-500: #698cc7;
+  --prim-bubblegum-500: #df5583;
+  --prim-lake-500: #509578;
+  --prim-lavender-500: #a17cb9;
+  --prim-grass-500: #5e9662;
+  --prim-butter-50: #fdf8e4;
+
+  /* semantic */
+  --sem-bg: var(--prim-paper);
+  --sem-surface: var(--prim-white);
+  --sem-text: var(--prim-ink-900);
+  --sem-text-muted: var(--prim-ink-500);
+  --sem-border: var(--prim-line);
+  --sem-border-strong: var(--prim-line-strong);
+  --sem-action: var(--prim-ink-900);
+  --sem-action-text: var(--prim-white);
+  --sem-focus: var(--prim-bluebell-500);
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--sem-bg);
+  --color-surface: var(--sem-surface);
+  --color-ink: var(--sem-text);
+  --color-ink-700: var(--prim-ink-700);
+  --color-muted: var(--sem-text-muted);
+  --color-faint: var(--prim-ink-300);
+  --color-line: var(--sem-border);
+  --color-line-strong: var(--sem-border-strong);
+  --color-acorn: var(--prim-acorn-500);
+  --color-sun: var(--prim-sun-500);
+  --color-bluebell: var(--prim-bluebell-500);
+  --color-bubblegum: var(--prim-bubblegum-500);
+  --color-lake: var(--prim-lake-500);
+  --color-lavender: var(--prim-lavender-500);
+  --color-grass: var(--prim-grass-500);
+  --color-butter: var(--prim-butter-50);
+
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-slab: var(--font-slab), Georgia, serif;
+  --font-hand: var(--font-hand), cursive;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --ease-town: var(--ease);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--sem-bg);
+  color: var(--sem-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sem-focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: #f8c27866;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  0% { opacity: 0; transform: translateY(12px) scale(0.9); }
+  70% { transform: translateY(-2px) scale(1.02); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.animate-rise { animation: rise 420ms var(--ease-out) both; }
+.animate-pop { animation: pop 520ms var(--ease-out) both; }
+.animate-bob { animation: bob 3.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }
