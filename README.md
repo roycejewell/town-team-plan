@@ -17,12 +17,11 @@ Open http://localhost:3000 and click **Growth toolbar** (bottom left) to watch e
 
 | Path | What |
 |---|---|
-| `app/page.tsx` | Condensed Town for Business page: hero CTA experiment + "Send this to IT" experiment |
-| `app/build` + `components/Builder.tsx` | 3-step builder with live preview |
-| `app/plan/page.tsx` | Plan page; `?for=lead\|it\|finance` reorders it for each approver |
+| `app/(site)/page.tsx` | Hero + one CTA into the builder (headline experiment) |
+| `app/(site)/build` + `components/Builder.tsx` | 3-step builder with live preview |
+| `app/plan/page.tsx` | Standalone plan page; `?for=lead\|it\|finance` shows each approver only their part |
 | `app/api/og/route.tsx` | Per-plan share image |
-| `app/contact-sales` | Sales form, prefilled from the plan (experiment) |
-| `app/memo` | Growth memo |
+| `app/(site)/memo` | Growth memo |
 | `lib/data.ts` | Routines, tools, pricing from town.com + illustrative assumptions |
 | `lib/plan.ts` | Parse params → recommend routines → estimate hours, credits, plan |
 | `lib/experiments.ts` | Experiment config (Statsig-shaped). Edit here to launch a test |
@@ -32,6 +31,6 @@ Open http://localhost:3000 and click **Growth toolbar** (bottom left) to watch e
 ## Notes
 
 - **No database.** A plan is its query string, so the same answers always render the same page.
-- **Experiments are assigned on the server**, so there's no flicker. Pin an arm with e.g. `/?exp_business_hero_cta=build`.
+- **Experiments are assigned on the server**, so there's no flicker. Pin an arm with e.g. `/?exp_home_hero_copy=team_pitch`.
 - **Fonts:** Town's are licensed, so this uses Geist / Roboto Slab / Caveat as stand-ins.
 - Town illustrations and Townies © Town.com, Inc.
