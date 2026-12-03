@@ -55,7 +55,7 @@ export function DevToolbar({ assignments }: { assignments: Record<ExperimentName
     <>
       {/* Toasts */}
       {toastsOn && (
-        <div className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-[min(340px,calc(100vw-2rem))] flex-col gap-2" aria-live="off">
+        <div className="pointer-events-none fixed top-20 right-4 z-50 flex sm:top-auto sm:bottom-4 w-[min(340px,calc(100vw-2rem))] flex-col gap-2" aria-live="off">
           {toasts.map((t) => (
             <div key={t.id} className="animate-pop rounded-2xl border border-white/10 bg-ink/95 px-4 py-3 text-white shadow-xl backdrop-blur">
               <div className="flex items-center gap-2 font-mono text-[12px]">
