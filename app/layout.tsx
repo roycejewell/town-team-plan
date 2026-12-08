@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Caveat, Geist, Geist_Mono, Roboto_Slab } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { DevToolbar } from "@/components/DevToolbar";
 import { getAllAssignments } from "@/lib/experiments.server";
 import "./globals.css";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense>
           <Toolbar />
         </Suspense>
+        <Analytics />
       </body>
     </html>
   );
